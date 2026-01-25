@@ -1,5 +1,5 @@
 <x-layouts.app>
-    <section class="max-w-7xl mx-auto py-12 px-6">
+    <section class="px-6 py-12 mx-auto max-w-7xl">
         <nav class="mb-6">
             <div class="breadcrumbs">
                 <ul>
@@ -10,27 +10,27 @@
             </div>
         </nav>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <!-- Left / Main area -->
             <div class="lg:col-span-2">
-                <div class="card bg-base-100 shadow">
+                <div class="shadow card bg-base-100">
                     <figure>
                         <img src="{{ $event->gambar
-                            ? asset('storage/' . $event->gambar)
+                            ? asset('images/events/' . $event->gambar)
                             : 'https://img.daisyui.com/images/stock/photo-1606107557195-0e29a4b5b4aa.webp' }}"
-                            alt="{{ $event->judul }}" class="w-full h-96 object-cover" />
+                            alt="{{ $event->judul }}" class="object-cover w-full h-96" />
                     </figure>
                     <div class="card-body">
-                        <div class="flex justify-between items-start gap-4">
+                        <div class="flex items-start justify-between gap-4">
                             <div>
                                 <h1 class="text-3xl font-extrabold">{{ $event->judul }}</h1>
-                                <p class="text-sm text-gray-500 mt-1">
+                                <p class="mt-1 text-sm text-gray-500">
                                     {{ \Carbon\Carbon::parse($event->tanggal_waktu)->locale('id')->translatedFormat('d F Y, H:i') }}
                                     • 📍
                                     {{ $event->lokasi }}
                                 </p>
 
-                                <div class="mt-3 flex gap-2 items-center">
+                                <div class="flex items-center gap-2 mt-3">
                                     <span
                                         class="badge badge-primary">{{ $event->kategori?->nama ?? 'Tanpa Kategori' }}</span>
                                     <span class="badge">{{ $event->user?->name ?? 'Penyelenggara' }}</span>
@@ -39,7 +39,7 @@
 
                         </div>
 
-                        <p class="mt-4 text-gray-700 leading-relaxed">{{ $event->deskripsi }}</p>
+                        <p class="mt-4 leading-relaxed text-gray-700">{{ $event->deskripsi }}</p>
 
                         <div class="divider"></div>
 
@@ -47,31 +47,31 @@
 
                         <div class="mt-4 space-y-4">
                             @forelse($event->tikets as $tiket)
-                                <div class="card card-side shadow-sm p-4 items-center">
+                                <div class="items-center p-4 shadow-sm card card-side">
                                     <div class="flex-1">
-                                        <h4 class="font-bold">{{ $tiket->tipe }}</h4>
+                                        <h4 class="font-bold">{{ $tiket->ticketType->nama }}</h4>
                                         <p class="text-sm text-gray-500">Stok: <span
                                                 id="stock-{{ $tiket->id }}">{{ $tiket->stok }}</span></p>
-                                        <p class="text-sm mt-2">{{ $tiket->keterangan ?? '' }}</p>
+                                        <p class="mt-2 text-sm">{{ $tiket->keterangan ?? '' }}</p>
                                     </div>
 
-                                    <div class="w-44 text-right">
+                                    <div class="text-right w-44">
                                         <div class="text-lg font-bold">
                                             {{ $tiket->harga ? 'Rp ' . number_format($tiket->harga, 0, ',', '.') : 'Gratis' }}
                                         </div>
 
-                                        <div class="mt-3 flex items-center justify-end gap-2">
+                                        <div class="flex items-center justify-end gap-2 mt-3">
                                             <button type="button" class="btn btn-sm btn-outline" data-action="dec"
                                                 data-id="{{ $tiket->id }}" aria-label="Kurangi satu">−</button>
                                             <input id="qty-{{ $tiket->id }}" type="number" min="0"
                                                 max="{{ $tiket->stok }}" value="0"
-                                                class="input input-bordered w-16 text-center"
+                                                class="w-16 text-center input input-bordered"
                                                 data-id="{{ $tiket->id }}" />
                                             <button type="button" class="btn btn-sm btn-outline" data-action="inc"
                                                 data-id="{{ $tiket->id }}" aria-label="Tambah satu">+</button>
                                         </div>
 
-                                        <div class="text-sm text-gray-500 mt-2">Subtotal: <span
+                                        <div class="mt-2 text-sm text-gray-500">Subtotal: <span
                                                 id="subtotal-{{ $tiket->id }}">Rp 0</span>
                                         </div>
                                     </div>
@@ -87,14 +87,14 @@
 
             <!-- Right / Summary -->
             <aside class="lg:col-span-1">
-                <div class="card sticky top-24 p-4 bg-base-100 shadow">
-                    <h4 class="font-bold text-lg">Ringkasan Pembelian</h4>
+                <div class="sticky p-4 shadow card top-24 bg-base-100">
+                    <h4 class="text-lg font-bold">Ringkasan Pembelian</h4>
 
                     <div class="mt-4">
                         <div class="flex justify-between text-sm text-gray-500"><span>Item</span><span
                                 id="summaryItems">0</span>
                         </div>
-                        <div class="flex justify-between text-xl font-bold mt-1"><span>Total</span><span
+                        <div class="flex justify-between mt-1 text-xl font-bold"><span>Total</span><span
                                 id="summaryTotal">Rp
                                 0</span></div>
                     </div>
@@ -110,7 +110,7 @@
                         <button id="checkoutButton" class="btn btn-primary !bg-blue-900 text-white btn-block mt-6"
                             onclick="openCheckout()" disabled>Checkout</button>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-primary btn-block mt-6 text-white">Login untuk
+                        <a href="{{ route('login') }}" class="mt-6 text-white btn btn-primary btn-block">Login untuk
                             Checkout</a>
                     @endauth
 
@@ -121,16 +121,16 @@
         <!-- Checkout Modal -->
         <dialog id="checkout_modal" class="modal">
             <form method="dialog" class="modal-box">
-                <h3 class="font-bold text-lg">Konfirmasi Pembelian</h3>
+                <h3 class="text-lg font-bold">Konfirmasi Pembelian</h3>
                 <div class="mt-4 space-y-2 text-sm">
                     <div id="modalItems">
                         <p class="text-gray-500">Belum ada item.</p>
                     </div>
 
                     <div class="divider"></div>
-                    <div class="flex justify-between items-center">
+                    <div class="flex items-center justify-between">
                         <span class="font-bold">Total</span>
-                        <span class="font-bold text-lg" id="modalTotal">Rp 0</span>
+                        <span class="text-lg font-bold" id="modalTotal">Rp 0</span>
                     </div>
                 </div>
 
@@ -152,7 +152,7 @@
                     id: {{ $tiket->id }},
                     price: {{ $tiket->harga ?? 0 }},
                     stock: {{ $tiket->stok }},
-                    tipe: "{{ e($tiket->tipe) }}"
+                    tipe: "{{ e($tiket->ticketType->nama) }}"
                 },
             @endforeach
         };

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\TicketType;
 use Illuminate\Http\Request;
 use App\Models\Event;
 use App\Models\Kategori;
@@ -63,8 +64,10 @@ class EventController extends Controller
         $event = Event::findOrFail($id);
         $categories = Kategori::all();
         $tickets = $event->tikets;
+        $ticketTypes = TicketType::all();
 
-        return view('admin.event.show', compact('event', 'categories', 'tickets'));
+
+        return view('admin.event.show', compact('event', 'categories', 'tickets', 'ticketTypes'));
     }
 
     /**

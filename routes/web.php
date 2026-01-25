@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\TiketController;
 use App\Http\Controllers\Admin\HistoriesController;
 use App\Http\Controllers\User\HomeController;
 use App\Http\Controllers\User\OrderController;
+use App\Http\Controllers\Admin\TicketTypeController;
+
 use Illuminate\Support\Facades\Route;
 
 
@@ -37,6 +39,9 @@ Route::middleware('auth')->group(function () {
 
         // Tiket Management
         Route::resource('tickets', TiketController::class);
+
+        // Ticket Type Management
+        Route::resource('ticket-types', TicketTypeController::class);
 
         // Histories
         Route::get('/histories', [HistoriesController::class, 'index'])->name('histories.index');

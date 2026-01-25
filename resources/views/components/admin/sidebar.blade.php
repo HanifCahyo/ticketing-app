@@ -1,12 +1,12 @@
 <div class="drawer-side is-drawer-close:overflow-visible ">
     <label for="my-drawer-4" aria-label="close sidebar" class="drawer-overlay"></label>
-    <div class="flex min-h-full flex-col items-start bg-base-200 w-64 is-drawer-close:w-14 is-drawer-open:w-80">
-        <div class="w-full flex items-center justify-center p-4">
+    <div class="flex flex-col items-start w-64 min-h-full bg-base-200 is-drawer-close:w-14 is-drawer-open:w-80">
+        <div class="flex items-center justify-center w-full p-4">
             <img src="{{ asset('assets/images/logo_bengkod.svg') }}" alt="Logo">
         </div>
 
         <!-- Sidebar content here -->
-        <ul class="menu w-full grow gap-1">
+        <ul class="w-full gap-1 menu grow">
             <!-- Dashboard Item -->
             <li class="{{ request()->routeIs('admin.dashboard') ? 'bg-gray-200 rounded-lg' : '' }}">
                 <a href="{{ route('admin.dashboard') }}" class="is-drawer-close:tooltip is-drawer-close:tooltip-right"
@@ -48,6 +48,18 @@
                 </a>
             </li>
 
+            <!-- Tipe Tiket item -->
+            <li class="{{ request()->routeIs('admin.ticket-types.*') ? 'bg-gray-200 rounded-lg' : '' }}">
+                <a href="{{ route('admin.ticket-types.index') }}"
+                    class="is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Tipe Tiket">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2" d="M4 4h16v4H4zm0 6h10v4H4zm0 6h7v4H4z" />
+                    </svg>
+                    <span class="is-drawer-close:hidden">Manajemen Tipe Tiket</span>
+                </a>
+            </li>
+
             <!-- History item -->
             <li class="{{ request()->routeIs('admin.histories.*') ? 'bg-gray-200 rounded-lg' : '' }}">
                 <a href="{{ route('admin.histories.index') }}"
@@ -68,7 +80,7 @@
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit"
-                    class="btn btn-outline btn-error w-full is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                    class="w-full btn btn-outline btn-error is-drawer-close:tooltip is-drawer-close:tooltip-right"
                     data-tip="Logout">
                     <!-- Logout icon -->
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
