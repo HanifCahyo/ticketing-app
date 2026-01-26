@@ -28,6 +28,9 @@
                                 <div class="text-right">
                                     <div class="font-bold">Rp {{ number_format($d->subtotal_harga, 0, ',', '.') }}</div>
                                 </div>
+                                <div class="text-sm text-gray-500">
+                                    Metode Pembayaran: {{ $d->paymentType->nama ?? '-' }}
+                                </div>
                             </div>
                         @endforeach
                     </div>

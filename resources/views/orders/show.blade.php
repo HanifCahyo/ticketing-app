@@ -1,7 +1,7 @@
 <x-layouts.app>
     <section class="max-w-4xl px-6 py-12 mx-auto">
         <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold">Detail Pemesananss</h1>
+            <h1 class="text-2xl font-bold">Detail Pemesanan</h1>
             <div class="text-sm text-gray-500">Order #{{ $order->id }} •
                 {{ $order->order_date->translatedFormat('d F Y, H:i') }}
             </div>
@@ -23,13 +23,15 @@
                             <div class="flex items-center justify-between">
                                 <div>
                                     <div class="font-bold">
-                                        Tipe ID: {{ $d->tiket->ticket_type_id ?? 'null' }} |
-                                        Nama: {{ optional($d->tiket->ticketType)->nama ?? 'null' }}
+                                        Tipe Tiket: {{ optional($d->tiket->ticketType)->nama ?? 'null' }}
                                     </div>
                                     <div class="text-sm text-gray-500">Qty: {{ $d->jumlah }}</div>
                                 </div>
                                 <div class="text-right">
                                     <div class="font-bold">Rp {{ number_format($d->subtotal_harga, 0, ',', '.') }}
+                                    </div>
+                                    <div class="text-sm text-gray-500">
+                                        Metode Pembayaran: {{ $d->paymentType->nama ?? '-' }}
                                     </div>
                                 </div>
                             </div>

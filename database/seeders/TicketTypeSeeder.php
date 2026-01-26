@@ -14,9 +14,9 @@ class TicketTypeSeeder extends Seeder
     public function run(): void
     {
         $tickettypes = [
-            ['nama' => 'premium'],
-            ['nama' => 'reguler'],
-            ['nama' => 'vip'],
+            ['nama' => 'Premium'],
+            ['nama' => 'Reguler'],
+            ['nama' => 'VIP'],
         ];
 
         foreach ($tickettypes as $type) {

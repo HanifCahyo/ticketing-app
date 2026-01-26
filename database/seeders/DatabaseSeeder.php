@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             EventSeeder::class,
             TicketTypeSeeder::class,
             TicketSeeder::class,
+            PaymentTypeSeeder::class,
             OrderSeeder::class,
         ]);
     }

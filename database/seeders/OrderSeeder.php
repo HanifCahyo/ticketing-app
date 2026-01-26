@@ -32,12 +32,16 @@ class OrderSeeder extends Seeder
                 'tiket_id' => 1,
                 'jumlah' => 1,
                 'subtotal_harga' => 1500000,
+                'payment_type_id' => 1,
+
             ],
             [
                 'order_id' => 2,
                 'tiket_id' => 3,
                 'jumlah' => 1,
                 'subtotal_harga' => 200000,
+                'payment_type_id' => 2,
+
             ],
         ];
 

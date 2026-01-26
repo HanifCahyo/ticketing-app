@@ -24,7 +24,7 @@ class OrderController extends Controller
     // show a specific order
     public function show(Order $order)
     {
-        $order->load(['detailOrders.tiket.ticketType', 'event']);
+        $order->load(['detailOrders.tiket.ticketType', 'detailOrders.paymentType', 'event']);
         return view('orders.show', compact('order'));
     }
 
@@ -34,6 +34,7 @@ class OrderController extends Controller
 
         $data = $request->validate([
             'event_id' => 'required|exists:events,id',
+            'payment_type_id' => 'required|exists:payment_types,id',
             'items' => 'required|array|min:1',
             'items.*.tiket_id' => 'required|integer|exists:tikets,id',
             'items.*.jumlah' => 'required|integer|min:1',
@@ -50,6 +51,9 @@ class OrderController extends Controller
 
                 // validate stock and calculate total
                 foreach ($data['items'] as $it) {
+                    // User A yang beli tiket yang sama dengan User B secara bersamaan
+                    // bisa menyebabkan oversell, maka kita lock row tiketnya saat cek stok
+                    // dan hitung total
                     $t = Tiket::lockForUpdate()->findOrFail($it['tiket_id']);
                     if ($t->stok < $it['jumlah']) {
                         $namaTipe = $t->ticketType->nama ?? 'Tiket';
@@ -75,6 +79,7 @@ class OrderController extends Controller
                         'tiket_id' => $t->id,
                         'jumlah' => $it['jumlah'],
                         'subtotal_harga' => $subtotal,
+                        'payment_type_id' => $data['payment_type_id'],
                     ]);
 
                     // reduce stock

@@ -50,8 +50,16 @@
                                 <div class="items-center p-4 shadow-sm card card-side">
                                     <div class="flex-1">
                                         <h4 class="font-bold">{{ $tiket->ticketType->nama }}</h4>
-                                        <p class="text-sm text-gray-500">Stok: <span
-                                                id="stock-{{ $tiket->id }}">{{ $tiket->stok }}</span></p>
+                                        <p class="text-sm text-gray-500">
+                                            Stok:
+                                            <span id="stock-{{ $tiket->id }}">{{ $tiket->stok }}</span>
+
+                                            @if ($tiket->stok <= 10 && $tiket->stok > 0)
+                                                <span class="ml-2 badge badge-warning">Hampir habis</span>
+                                            @elseif ($tiket->stok == 0)
+                                                <span class="ml-2 badge badge-error">Habis</span>
+                                            @endif
+                                        </p>
                                         <p class="mt-2 text-sm">{{ $tiket->keterangan ?? '' }}</p>
                                     </div>
 
@@ -71,8 +79,9 @@
                                                 data-id="{{ $tiket->id }}" aria-label="Tambah satu">+</button>
                                         </div>
 
-                                        <div class="mt-2 text-sm text-gray-500">Subtotal: <span
-                                                id="subtotal-{{ $tiket->id }}">Rp 0</span>
+                                        <div class="mt-2 text-sm text-gray-500">
+                                            Subtotal:
+                                            <span id="subtotal-{{ $tiket->id }}">Rp 0</span>
                                         </div>
                                     </div>
                                 </div>
@@ -91,12 +100,14 @@
                     <h4 class="text-lg font-bold">Ringkasan Pembelian</h4>
 
                     <div class="mt-4">
-                        <div class="flex justify-between text-sm text-gray-500"><span>Item</span><span
-                                id="summaryItems">0</span>
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>Item</span>
+                            <span id="summaryItems">0</span>
                         </div>
-                        <div class="flex justify-between mt-1 text-xl font-bold"><span>Total</span><span
-                                id="summaryTotal">Rp
-                                0</span></div>
+                        <div class="flex justify-between mt-1 text-xl font-bold">
+                            <span>Total</span>
+                            <span id="summaryTotal">Rp 0</span>
+                        </div>
                     </div>
 
                     <div class="divider"></div>
@@ -105,13 +116,24 @@
                         <p class="text-gray-500">Belum ada tiket dipilih</p>
                     </div>
 
+                    <div class="mt-4">
+                        <label class="block mb-1 text-sm font-semibold">Metode Pembayaran</label>
+                        <select id="payment_type_id" class="w-full select select-bordered">
+                            <option value="" selected disabled>Pilih metode pembayaran</option>
+                            @foreach ($paymentTypes as $type)
+                                <option value="{{ $type->id }}">{{ $type->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
                     {{-- Hanya User yang sudah login bisa checkout --}}
                     @auth
                         <button id="checkoutButton" class="btn btn-primary !bg-blue-900 text-white btn-block mt-6"
                             onclick="openCheckout()" disabled>Checkout</button>
                     @else
-                        <a href="{{ route('login') }}" class="mt-6 text-white btn btn-primary btn-block">Login untuk
-                            Checkout</a>
+                        <a href="{{ route('login') }}" class="mt-6 text-white btn btn-primary btn-block">
+                            Login untuk Checkout
+                        </a>
                     @endauth
 
                 </div>
@@ -127,6 +149,11 @@
                         <p class="text-gray-500">Belum ada item.</p>
                     </div>
 
+                    <div class="mt-2 text-sm">
+                        <span class="font-semibold">Metode Pembayaran:</span>
+                        <span id="modalPaymentType">-</span>
+                    </div>
+
                     <div class="divider"></div>
                     <div class="flex items-center justify-between">
                         <span class="font-bold">Total</span>
@@ -136,8 +163,9 @@
 
                 <div class="modal-action">
                     <button class="btn">Tutup</button>
-                    <button type="button" class="btn btn-primary px-4 !bg-blue-900 text-white"
-                        id="confirmCheckout">Konfirmasi</button>
+                    <button type="button" class="btn btn-primary px-4 !bg-blue-900 text-white" id="confirmCheckout">
+                        Konfirmasi
+                    </button>
                 </div>
             </form>
         </dialog>
@@ -158,6 +186,9 @@
         };
 
         (function() {
+            // batas stok yang dianggap "hampir habis"
+            const LOW_STOCK_THRESHOLD = 10;
+
             // Helper to format Indonesian currency
             const formatRupiah = (value) => {
                 return 'Rp ' + Number(value).toLocaleString('id-ID');
@@ -237,15 +268,34 @@
                 const t = tickets[id];
                 const qty = Number(document.getElementById('qty-' + id).value || 0);
                 const subtotalEl = document.getElementById('subtotal-' + id);
-                if (subtotalEl) subtotalEl.textContent = formatRupiah(qty * t.price);
+                const stockEl = document.getElementById('stock-' + id);
+
+                if (subtotalEl) {
+                    subtotalEl.textContent = formatRupiah(qty * t.price);
+                }
+
+                // hitung sisa stok setelah user memilih
+                if (stockEl) {
+                    const remaining = t.stock - qty;
+                    let text = remaining;
+
+                    if (remaining <= 0) {
+                        text = '0 (Habis)';
+                    } else if (remaining <= LOW_STOCK_THRESHOLD) {
+                        text = remaining + ' (Hampir habis)';
+                    }
+
+                    stockEl.textContent = text;
+                }
             }
 
             // Checkout modal
             window.openCheckout = function() {
                 const modal = document.getElementById('checkout_modal');
-                // populate modal items
                 const modalItems = document.getElementById('modalItems');
                 const modalTotal = document.getElementById('modalTotal');
+                const modalPaymentType = document.getElementById('modalPaymentType');
+                const paymentTypeSelect = document.getElementById('payment_type_id');
 
                 let itemsHtml = '';
                 let total = 0;
@@ -261,10 +311,17 @@
                 modalItems.innerHTML = itemsHtml || '<p class="text-gray-500">Belum ada item.</p>';
                 modalTotal.textContent = formatRupiah(total);
 
+                const paymentText = paymentTypeSelect && paymentTypeSelect.value ?
+                    paymentTypeSelect.options[paymentTypeSelect.selectedIndex].text :
+                    '-';
+
+                if (modalPaymentType) {
+                    modalPaymentType.textContent = paymentText;
+                }
+
                 if (typeof modal.showModal === 'function') {
                     modal.showModal();
                 } else {
-                    // fallback for older browsers
                     modal.classList.add('modal-open');
                 }
             }
@@ -279,20 +336,33 @@
             btn.setAttribute('disabled', 'disabled');
             btn.textContent = 'Memproses...';
 
+            const paymentSelect = document.getElementById('payment_type_id');
+            const paymentTypeId = paymentSelect ? paymentSelect.value : '';
+
+            // cek payment type dipilih
+            if (!paymentTypeId) {
+                alert('Silakan pilih metode pembayaran terlebih dahulu');
+                btn.removeAttribute('disabled');
+                btn.textContent = 'Konfirmasi';
+                return;
+            }
+
             // gather items
             const items = [];
             Object.values(tickets).forEach(t => {
                 const qty = Number(document.getElementById('qty-' + t.id).value || 0);
-                if (qty > 0) items.push({
-                    tiket_id: t.id,
-                    jumlah: qty
-                });
+                if (qty > 0) {
+                    items.push({
+                        tiket_id: t.id,
+                        jumlah: qty
+                    });
+                }
             });
 
             if (items.length === 0) {
                 alert('Tidak ada tiket dipilih');
                 btn.removeAttribute('disabled');
-                btn.textContent = 'Konfirmasi (placeholder)';
+                btn.textContent = 'Konfirmasi';
                 return;
             }
 
@@ -307,6 +377,7 @@
                     },
                     body: JSON.stringify({
                         event_id: {{ $event->id }},
+                        payment_type_id: paymentTypeId,
                         items
                     })
                 });
@@ -317,13 +388,12 @@
                 }
 
                 const data = await res.json();
-                // redirect to orders list
                 window.location.href = data.redirect || '{{ route('orders.index') }}';
             } catch (err) {
-                console.log(err);
+                console.error(err);
                 alert('Terjadi kesalahan saat memproses pesanan: ' + err.message);
                 btn.removeAttribute('disabled');
-                btn.textContent = 'Konfirmasi (placeholder)';
+                btn.textContent = 'Konfirmasi';
             }
         });
     </script>

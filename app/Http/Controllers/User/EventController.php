@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Event;
+use App\Models\PaymentType;
 
 class EventController extends Controller
 {
@@ -12,6 +13,9 @@ class EventController extends Controller
     {
         $event->load(['tikets', 'kategori', 'user']);
 
-        return view('events.show', compact('event'));
+        $paymentTypes = PaymentType::all(); // ambil semua tipe pembayaran
+
+
+        return view('events.show', compact('event', 'paymentTypes'));
     }
 }
