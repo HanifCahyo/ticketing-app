@@ -55,7 +55,8 @@
                             <span class="font-semibold label-text">Lokasi</span>
                         </label>
                         <input type="text" name="lokasi" placeholder="Contoh: Stadion Utama"
-                            class="w-full input input-bordered" value="{{ $event->lokasi }}" disabled required />
+                            class="w-full input input-bordered" value="{{ $event->lokasiEvent?->nama ?? '-' }}" disabled
+                            required />
                     </div>
 
                     <!-- Kategori -->

@@ -34,6 +34,18 @@
                 </a>
             </li>
 
+            <!-- Lokasi Event item -->
+            <li class="{{ request()->routeIs('admin.locations.*') ? 'bg-gray-200 rounded-lg' : '' }}">
+                <a href="{{ route('admin.locations.index') }}"
+                    class="is-drawer-close:tooltip is-drawer-close:tooltip-right" data-tip="Lokasi Event">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                        <path fill="currentColor"
+                            d="M12 2C8.686 2 6 4.686 6 8c0 4.5 6 10 6 10s6-5.5 6-10c0-3.314-2.686-6-6-6m0 8a2 2 0 1 1 0-4a2 2 0 0 1 0 4" />
+                    </svg>
+                    <span class="is-drawer-close:hidden">Manajemen Lokasi</span>
+                </a>
+            </li>
+
             <!-- Event item -->
             <li class="{{ request()->routeIs('admin.events.*') ? 'bg-gray-200 rounded-lg' : '' }}">
                 <a href="{{ route('admin.events.index') }}"

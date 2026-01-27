@@ -27,7 +27,7 @@
                                 <p class="mt-1 text-sm text-gray-500">
                                     {{ \Carbon\Carbon::parse($event->tanggal_waktu)->locale('id')->translatedFormat('d F Y, H:i') }}
                                     • 📍
-                                    {{ $event->lokasi }}
+                                    {{ $event->lokasiEvent?->nama ?? '-' }}
                                 </p>
 
                                 <div class="flex items-center gap-2 mt-3">

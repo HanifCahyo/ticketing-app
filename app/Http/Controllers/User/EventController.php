@@ -11,7 +11,7 @@ class EventController extends Controller
 {
     public function show(Event $event)
     {
-        $event->load(['tikets', 'kategori', 'user']);
+        $event->load(['tikets', 'kategori', 'user', 'lokasiEvent']);
 
         $paymentTypes = PaymentType::all(); // ambil semua tipe pembayaran
 

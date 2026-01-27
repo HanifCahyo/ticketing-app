@@ -7,6 +7,7 @@ use App\Models\TicketType;
 use Illuminate\Http\Request;
 use App\Models\Event;
 use App\Models\Kategori;
+use App\Models\LokasiEvent;
 
 class EventController extends Controller
 {
@@ -25,7 +26,8 @@ class EventController extends Controller
     public function create()
     {
         $categories = Kategori::all();
-        return view('admin.event.create', compact('categories'));
+        $locations = LokasiEvent::all();
+        return view('admin.event.create', compact('categories', 'locations'));
     }
 
     /**
@@ -37,7 +39,7 @@ class EventController extends Controller
             'judul' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'tanggal_waktu' => 'required|date',
-            'lokasi' => 'required|string|max:255',
+            'lokasi_id' => 'required|exists:lokasi_events,id',
             'kategori_id' => 'required|exists:kategoris,id',
             'gambar' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
@@ -50,6 +52,12 @@ class EventController extends Controller
         }
 
         $validatedData['user_id'] = auth()->user()->id ?? null;
+
+        // Isi kolom lokasi (legacy) agar tidak melanggar constraint NOT NULL
+        $location = LokasiEvent::find($validatedData['lokasi_id']);
+        if ($location) {
+            $validatedData['lokasi'] = $location->nama;
+        }
 
         Event::create($validatedData);
 
@@ -77,7 +85,8 @@ class EventController extends Controller
     {
         $event = Event::findOrFail($id);
         $categories = Kategori::all();
-        return view('admin.event.edit', compact('event', 'categories'));
+        $locations = LokasiEvent::all();
+        return view('admin.event.edit', compact('event', 'categories', 'locations'));
     }
 
     /**
@@ -92,7 +101,7 @@ class EventController extends Controller
                 'judul' => 'required|string|max:255',
                 'deskripsi' => 'required|string',
                 'tanggal_waktu' => 'required|date',
-                'lokasi' => 'required|string|max:255',
+                'lokasi_id' => 'required|exists:lokasi_events,id',
                 'kategori_id' => 'required|exists:kategoris,id',
                 'gambar' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             ]);
@@ -102,6 +111,12 @@ class EventController extends Controller
                 $imageName = time() . '.' . $request->gambar->extension();
                 $request->gambar->move(public_path('images/events'), $imageName);
                 $validatedData['gambar'] = $imageName;
+            }
+
+            // Sinkronkan kolom lokasi (legacy) dengan nama lokasi terpilih
+            $location = LokasiEvent::find($validatedData['lokasi_id']);
+            if ($location) {
+                $validatedData['lokasi'] = $location->nama;
             }
 
             $event->update($validatedData);

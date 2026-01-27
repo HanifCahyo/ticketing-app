@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PaymentTypeController;
 use App\Http\Controllers\User\HomeController;
 use App\Http\Controllers\User\OrderController;
 use App\Http\Controllers\Admin\TicketTypeController;
+use App\Http\Controllers\Admin\LocationController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,9 @@ Route::middleware('auth')->group(function () {
 
         // Payment Type Management
         Route::resource('payment-types', PaymentTypeController::class);
+
+        // Location Management
+        Route::resource('locations', LocationController::class);
 
         // Histories
         Route::get('/histories', [HistoriesController::class, 'index'])->name('histories.index');
